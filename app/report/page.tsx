@@ -1,11 +1,12 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { ReportForm } from "@/components/report-form";
+import { pageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Report an issue",
   description: "Report a bug or suggest a feature for avixiatools.",
-};
+  path: "/report",
+});
 
 export default function ReportPage() {
   return (

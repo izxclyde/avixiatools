@@ -5,7 +5,7 @@ import { Sidebar } from "@/components/sidebar";
 import { Footer } from "@/components/footer";
 import { CommandPalette } from "@/components/command-palette";
 import { ThemeProvider } from "@/components/theme-provider";
-import { Analytics } from "@vercel/analytics/next";
+import { SITE_DESCRIPTION, SITE_URL } from "@/lib/site";
 
 const geistSans = Geist({
   variable: "--font-sans",
@@ -18,12 +18,12 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "avixiatools — free browser tools",
     template: "%s — avixiatools",
   },
-  description:
-    "A collection of small, free tools that run entirely in your browser. No logins, no tracking.",
+  description: SITE_DESCRIPTION,
 };
 
 export const viewport: Viewport = {
@@ -59,7 +59,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </div>
         </ThemeProvider>
         <CommandPalette />
-        <Analytics />
       </body>
     </html>
   );

@@ -16,7 +16,7 @@ import { usePdfFile } from "@/hooks/use-pdf-file";
 import { downloadBlob } from "@/lib/download";
 import { canvasToBlob, createPdfDoc, pdfBlob, renderPageToCanvas } from "@/lib/pdf";
 import { ShareButton } from "@/components/tools/share-button";
-import { formatBytes, outputName } from "@/lib/logic/pdf";
+import { formatBytes, isSmallerPdf, outputName } from "@/lib/logic/pdf";
 
 // ponytail: whole-page JPEG re-encode — text becomes an image (same tradeoff
 // as most in-browser compressors). Real content-stream optimisation would need
@@ -40,14 +40,20 @@ export default function CompressPdf() {
 
   const cancelRef = useRef(false);
 
-  // Drop stale output when a different document is opened (render-time reset).
+  // Drop stale output and local error when a different document is opened or cleared (render-time reset).
   const [prevFile, setPrevFile] = useState<File | null>(null);
   const curFile = state?.file ?? null;
   if (curFile !== prevFile) {
     setPrevFile(curFile);
     setResult(null);
     setCompressed(null);
+    setError(null);
   }
+
+  const handleOpen = (files: FileList | File[]) => {
+    setError(null);
+    return open(files);
+  };
 
   const compress = async () => {
     if (!state || busy) return;
@@ -83,9 +89,14 @@ export default function CompressPdf() {
       }
 
       const bytes = await out.save();
+      setResult({ before: state.file.size, after: bytes.length });
+      const smaller = isSmallerPdf(state.file.size, bytes.length);
+      if (!smaller) {
+        setCompressed(null);
+        return;
+      }
       const blob = pdfBlob(bytes);
       const name = outputName(state.file.name, "-compressed");
-      setResult({ before: state.file.size, after: bytes.length });
       setCompressed({ blob, name });
       downloadBlob(blob, name);
     } catch (err) {
@@ -96,10 +107,10 @@ export default function CompressPdf() {
     }
   };
 
-  const saved =
-    result && result.after < result.before
-      ? Math.round((1 - result.after / result.before) * 100)
-      : null;
+  const smaller = result ? isSmallerPdf(result.before, result.after) : false;
+  const saved = smaller && result ? Math.round((1 - result.after / result.before) * 100) : 0;
+
+  const activeError = openError ?? error;
 
   return (
     <div className="space-y-4">
@@ -121,9 +132,15 @@ export default function CompressPdf() {
 
             <div className="p-4">
               <div className="max-w-sm space-y-2">
-                <Label>Quality</Label>
+                <Label id="compress-quality-label" htmlFor="compress-quality">
+                  Quality
+                </Label>
                 <Select value={quality} onValueChange={(v) => setQuality(v as Quality)}>
-                  <SelectTrigger className="w-full">
+                  <SelectTrigger
+                    id="compress-quality"
+                    aria-labelledby="compress-quality-label"
+                    className="w-full"
+                  >
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -142,10 +159,18 @@ export default function CompressPdf() {
             {progress && (
               <div className="border-t">
                 <div className="flex items-center gap-2 px-4 py-2 text-sm text-muted-foreground">
-                  <Loader2 className="size-4 animate-spin" />
+                  <Loader2 className="size-4 animate-spin" aria-hidden="true" />
                   Compressing page {progress.done} of {progress.total}…
                 </div>
-                <div className="h-2 w-full overflow-hidden bg-muted">
+                <div
+                  role="progressbar"
+                  aria-label="Compression progress"
+                  aria-valuemin={0}
+                  aria-valuemax={progress.total}
+                  aria-valuenow={progress.done}
+                  aria-valuetext={`Compressing page ${progress.done} of ${progress.total}`}
+                  className="h-2 w-full overflow-hidden bg-muted"
+                >
                   <div
                     className="h-full bg-primary transition-all duration-200"
                     style={{ width: `${(progress.done / progress.total) * 100}%` }}
@@ -155,16 +180,29 @@ export default function CompressPdf() {
             )}
 
             <div className="flex items-center justify-between gap-4 border-t p-4">
-              <p className="text-sm text-muted-foreground">
+              <p role="status" aria-live="polite" className="text-sm text-muted-foreground">
+                {busy && !result && (
+                  <span className="sr-only">Compressing {state.file.name}…</span>
+                )}
                 {result && (
                   <>
-                    {formatBytes(result.before)} → {formatBytes(result.after)}
-                    {saved !== null && saved > 0 && (
-                      <span className="ml-2 font-medium text-green-600 dark:text-green-400">
-                        −{saved}%
-                      </span>
+                    <span className="sr-only">Compression result: </span>
+                    {smaller ? (
+                      <>
+                        {formatBytes(result.before)} → {formatBytes(result.after)}
+                        {saved > 0 && (
+                          <span className="ml-2 font-medium text-green-600 dark:text-green-400">
+                            −{saved}%
+                          </span>
+                        )}
+                      </>
+                    ) : (
+                      <>
+                        {formatBytes(result.before)} → {formatBytes(result.after)} attempt —
+                        no smaller file produced; original unchanged
+                        {quality !== "low" && " — try Low — smallest file and run again"}
+                      </>
                     )}
-                    {saved === null && " — this file is already well compressed"}
                   </>
                 )}
               </p>
@@ -200,7 +238,7 @@ export default function CompressPdf() {
         ) : (
           <Dropzone
             accept="application/pdf,.pdf"
-            onFiles={open}
+            onFiles={handleOpen}
             title={opening ? "Opening…" : "Drop a PDF here"}
             subtitle={opening ? undefined : "or click to select a file"}
             disabled={opening}
@@ -208,12 +246,22 @@ export default function CompressPdf() {
         )}
       </div>
 
-      {(openError ?? error) && (
-        <div className="flex items-start gap-3 rounded-lg border border-destructive/50 bg-destructive/10 p-4">
-          <AlertCircle className="mt-0.5 size-5 shrink-0 text-destructive" />
-          <p className="text-sm text-destructive">{openError ?? error}</p>
-        </div>
-      )}
+      <div
+        role="status"
+        aria-live="polite"
+        className={
+          activeError
+            ? "flex items-start gap-3 rounded-lg border border-destructive/50 bg-destructive/10 p-4"
+            : "sr-only"
+        }
+      >
+        {activeError && (
+          <>
+            <AlertCircle className="mt-0.5 size-5 shrink-0 text-destructive" aria-hidden="true" />
+            <p className="text-sm text-destructive">{activeError}</p>
+          </>
+        )}
+      </div>
     </div>
   );
 }

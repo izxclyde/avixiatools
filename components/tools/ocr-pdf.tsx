@@ -55,6 +55,20 @@ export default function OcrPdf() {
 
   const cancelRef = useRef(false);
 
+  // Drop stale output and local error when a different document is opened or cleared (render-time reset).
+  const [prevFile, setPrevFile] = useState<File | null>(null);
+  const curFile = state?.file ?? null;
+  if (curFile !== prevFile) {
+    setPrevFile(curFile);
+    setResult(null);
+    setError(null);
+  }
+
+  const handleOpen = (files: FileList | File[]) => {
+    setError(null);
+    return open(files);
+  };
+
   const run = async () => {
     if (!state || busy) return;
     cancelRef.current = false;
@@ -174,6 +188,8 @@ export default function OcrPdf() {
     }
   };
 
+  const activeError = openError ?? error;
+
   return (
     <div className="space-y-4">
       <div className="rounded-lg border bg-card">
@@ -191,9 +207,15 @@ export default function OcrPdf() {
 
             <div className="grid gap-x-6 gap-y-4 p-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label>Language</Label>
+                <Label id="ocr-language-label" htmlFor="ocr-language">
+                  Language
+                </Label>
                 <Select value={lang} onValueChange={(v) => setLang(v as Lang)}>
-                  <SelectTrigger className="w-full">
+                  <SelectTrigger
+                    id="ocr-language"
+                    aria-labelledby="ocr-language-label"
+                    className="w-full"
+                  >
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -206,9 +228,15 @@ export default function OcrPdf() {
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label>Output</Label>
+                <Label id="ocr-output-label" htmlFor="ocr-output">
+                  Output
+                </Label>
                 <Select value={mode} onValueChange={(v) => setMode(v as Mode)}>
-                  <SelectTrigger className="w-full">
+                  <SelectTrigger
+                    id="ocr-output"
+                    aria-labelledby="ocr-output-label"
+                    className="w-full"
+                  >
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -235,18 +263,27 @@ export default function OcrPdf() {
 
             {progress && (
               <div className="flex items-center gap-2 border-t px-4 py-2 text-sm text-muted-foreground">
-                <Loader2 className="size-4 animate-spin" />
+                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
                 {progress}
               </div>
             )}
 
             <div className="flex items-center justify-between gap-4 border-t p-4">
-              {result && (
-                <p className="min-w-0 flex-1 truncate text-sm text-muted-foreground">
-                  Downloaded{" "}
-                  <span className="font-medium text-foreground">{result.name}</span>
-                </p>
-              )}
+              <p
+                role="status"
+                aria-live="polite"
+                className="min-w-0 flex-1 truncate text-sm text-muted-foreground"
+              >
+                {busy && !result && (
+                  <span className="sr-only">Running OCR on {state.file.name}…</span>
+                )}
+                {result && (
+                  <>
+                    Downloaded{" "}
+                    <span className="font-medium text-foreground">{result.name}</span>
+                  </>
+                )}
+              </p>
               <div className="ml-auto flex items-center gap-2">
                 <ShareButton
                   blob={result?.blob}
@@ -284,7 +321,7 @@ export default function OcrPdf() {
         ) : (
           <Dropzone
             accept="application/pdf,.pdf"
-            onFiles={open}
+            onFiles={handleOpen}
             title={opening ? "Opening…" : "Drop a scanned PDF here"}
             subtitle={opening ? undefined : "or click to select a file"}
             disabled={opening}
@@ -292,12 +329,22 @@ export default function OcrPdf() {
         )}
       </div>
 
-      {(openError ?? error) && (
-        <div className="flex items-start gap-3 rounded-lg border border-destructive/50 bg-destructive/10 p-4">
-          <AlertCircle className="mt-0.5 size-5 shrink-0 text-destructive" />
-          <p className="text-sm text-destructive">{openError ?? error}</p>
-        </div>
-      )}
+      <div
+        role="status"
+        aria-live="polite"
+        className={
+          activeError
+            ? "flex items-start gap-3 rounded-lg border border-destructive/50 bg-destructive/10 p-4"
+            : "sr-only"
+        }
+      >
+        {activeError && (
+          <>
+            <AlertCircle className="mt-0.5 size-5 shrink-0 text-destructive" aria-hidden="true" />
+            <p className="text-sm text-destructive">{activeError}</p>
+          </>
+        )}
+      </div>
 
       <ToolNote>
         Runs Tesseract OCR entirely in your browser. Your original pages keep

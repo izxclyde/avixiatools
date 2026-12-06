@@ -29,6 +29,8 @@ GITHUB_TOKEN=your_token_here
 
 Without the token, the page renders but submissions return a "not configured" message.
 
+Canonical and social-sharing URLs default to the live site at `https://tools.hcnatividad.com`. Set `NEXT_PUBLIC_SITE_URL` to override the origin when deploying elsewhere.
+
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
 ## Learn More
