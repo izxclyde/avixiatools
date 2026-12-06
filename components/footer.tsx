@@ -11,7 +11,7 @@ export function Footer() {
             </p>
             <p className="mt-1 max-w-md text-xs leading-relaxed text-muted-foreground">
               Free browser tools for designers and developers. No logins, no
-              tracking — everything runs on your device.
+              file uploads — everything runs on your device.
             </p>
           </div>
           <nav

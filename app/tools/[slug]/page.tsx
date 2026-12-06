@@ -3,6 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import { notFound } from "next/navigation";
 import { ACTIVE_TOOLS, toolsBySlug } from "@/lib/tools";
 import { toolComponents } from "@/components/tools";
+import { pageMetadata } from "@/lib/site";
 
 export function generateStaticParams() {
   return ACTIVE_TOOLS.map((tool) => ({ slug: tool.slug }));
@@ -16,10 +17,11 @@ export async function generateMetadata({
   const { slug } = await params;
   const tool = toolsBySlug.get(slug);
   if (!tool) return {};
-  return {
+  return pageMetadata({
     title: tool.name,
     description: tool.description,
-  };
+    path: `/tools/${slug}`,
+  });
 }
 
 export default async function ToolPage({

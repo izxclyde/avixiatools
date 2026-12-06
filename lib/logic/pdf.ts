@@ -45,6 +45,11 @@ export function formatPageLabel(template: string, n: number, total: number): str
   return template.replaceAll("{n}", String(n)).replaceAll("{total}", String(total));
 }
 
+/** A re-encoded PDF is only worth delivering when it is strictly smaller. */
+export function isSmallerPdf(before: number, after: number): boolean {
+  return after < before;
+}
+
 /** "scan.pdf" → "scan"; "scan" → "scan" (no-op when no extension). */
 export function baseName(original: string): string {
   return original.replace(/\.pdf$/i, "");

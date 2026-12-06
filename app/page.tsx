@@ -3,6 +3,14 @@ import { ArrowRight } from "lucide-react";
 import { activeCategories, toolsByCategory, CATEGORY_ICONS } from "@/lib/tools";
 import { Card, CardContent } from "@/components/ui/card";
 import { SearchTrigger } from "@/components/search-trigger";
+import { pageMetadata } from "@/lib/site";
+
+export const metadata = pageMetadata({
+  title: "Free browser tools",
+  description:
+    "A collection of small, focused tools for designers and developers. Everything runs in your browser — no logins, no file uploads, and only anonymous performance metrics.",
+  path: "/",
+});
 
 export default function Home() {
   return (
@@ -13,8 +21,8 @@ export default function Home() {
         </h1>
         <p className="mt-2 max-w-2xl text-muted-foreground">
           A collection of small, focused tools for designers and developers.
-          Everything runs in your browser — no logins, no tracking, no data
-          leaves your machine.
+          Everything runs in your browser — no logins, no file uploads, and
+          only anonymous performance metrics.
         </p>
         {/* Frosted sticky search — translucent chrome, content scrolls under (§12) */}
         <div className="apple-chrome sticky top-0 z-20 -mx-4 mt-5 px-4 py-3 sm:-mx-6 sm:px-6">

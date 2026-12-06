@@ -1,13 +1,14 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { ACTIVE_TOOLS, activeCategories, toolsByCategory } from "@/lib/tools";
+import { pageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "About",
   description:
     "What avixiatools is, how your files are handled, and who built it.",
-};
+  path: "/about",
+});
 
 export default function AboutPage() {
   return (
@@ -43,21 +44,44 @@ export default function AboutPage() {
 
         <section>
           <h2 className="text-base font-semibold text-foreground">
-            Your files never leave your device
+            Your files stay on your device
           </h2>
           <p className="mt-2">
             Every tool processes data locally in your browser. Files are never
-            uploaded to a server, there are no logins, and nothing is tracked.
-            Two exceptions worth knowing about:
+            uploaded to a server, and there are no logins. A few tools fetch
+            their own model assets from a third-party CDN when you use them —
+            your file content is never part of that request. Worth knowing
+            about:
           </p>
           <ul className="mt-2 list-disc space-y-1 pl-5">
             <li>
-              Background Remover downloads a one-time ~180MB AI model from a
-              CDN — the image itself still never leaves your machine.
+              OCR PDF downloads Tesseract&apos;s language data from its default
+              CDN on first run, then caches it in your browser. This only
+              happens when you choose to run OCR.
             </li>
             <li>
-              The Report an issue page sends your message to GitHub only when
-              you deliberately submit it.
+              Background Remover downloads the briaai/RMBG-1.4 model from
+              Hugging Face when you use it (~180MB); your image is still
+              processed locally. Browser caching is disabled for this model,
+              so the download may be needed again.
+            </li>
+            <li>
+              Text you paste into the formatters, converters, text diff, or
+              flowchart creator is remembered in this browser&apos;s local
+              storage so it survives a reload. Use a tool&apos;s Clear button
+              where available, or remove this site&apos;s data in your browser
+              settings.
+            </li>
+            <li>
+              The Report an issue page publishes a public GitHub issue only
+              when you deliberately submit it: your title, details, the page
+              URL you are on, and any optional Contact text you enter.
+            </li>
+            <li>
+              Vercel Speed Insights collects anonymous performance metrics —
+              Web Vitals, the page route, and basic browser, device, network,
+              and country context — to help us improve the site. It is not tied
+              to individual visitors, and no file content is collected.
             </li>
           </ul>
         </section>
