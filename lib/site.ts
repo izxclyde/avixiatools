@@ -9,7 +9,7 @@ export const SITE_URL = (
 export const SITE_NAME = "avixiatools";
 
 export const SITE_DESCRIPTION =
-  "A collection of small, free tools that run entirely in your browser. No logins, no tracking.";
+  "A collection of small, free tools that run entirely in your browser. No logins, no file uploads, and only anonymous performance metrics.";
 
 export function absoluteUrl(path: string): string {
   return `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;

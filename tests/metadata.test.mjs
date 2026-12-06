@@ -73,6 +73,7 @@ test("about copy discloses downloads, local storage, and report publication", ()
   assert.match(about, /Clear button/);
   assert.match(about, /public GitHub issue/);
   assert.match(about, /page\s+URL/);
+  assert.match(about, /Speed Insights/);
 });
 
 test("report form discloses what a submission publishes", () => {

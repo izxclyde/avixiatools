@@ -48,10 +48,10 @@ export default function AboutPage() {
           </h2>
           <p className="mt-2">
             Every tool processes data locally in your browser. Files are never
-            uploaded to a server, there are no logins, and nothing is tracked.
-            A few tools fetch their own model assets from a third-party CDN
-            when you use them — your file content is never part of that
-            request. Worth knowing about:
+            uploaded to a server, and there are no logins. A few tools fetch
+            their own model assets from a third-party CDN when you use them —
+            your file content is never part of that request. Worth knowing
+            about:
           </p>
           <ul className="mt-2 list-disc space-y-1 pl-5">
             <li>
@@ -76,6 +76,12 @@ export default function AboutPage() {
               The Report an issue page publishes a public GitHub issue only
               when you deliberately submit it: your title, details, the page
               URL you are on, and any optional Contact text you enter.
+            </li>
+            <li>
+              Vercel Speed Insights collects anonymous performance metrics —
+              Web Vitals, the page route, and basic browser, device, network,
+              and country context — to help us improve the site. It is not tied
+              to individual visitors, and no file content is collected.
             </li>
           </ul>
         </section>
