@@ -39,7 +39,7 @@ export default async function ToolPage({
   return (
     <div className="w-full animate-in px-4 py-8 fade-in-0 duration-150 sm:px-6 lg:px-6">
       <Link
-        href="/"
+        href="/tools"
         className="mb-6 inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
       >
         <ArrowLeft className="h-4 w-4" />

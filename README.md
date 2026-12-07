@@ -29,6 +29,30 @@ GITHUB_TOKEN=your_token_here
 
 Without the token, the page renders but submissions return a "not configured" message.
 
+### Report endpoint hardening
+
+`/api/report` stays anonymous: it publishes only the submitted title, details,
+page URL, and optional contact text to a public GitHub issue. Title and details
+(prose) get a zero-width space after each `@` so `@name` cannot resolve as a
+GitHub mention and notify anyone — this also applies inside code fences and in
+the issue title. That prose neutralization can change copied text, so contact
+and origin are handled differently: they are trimmed/truncated to their existing
+limits and published verbatim inside a fenced code block (code is not parsed for
+mentions). The fence is longer than any backtick run in the bounded value, so a
+submission cannot close it and escape the code context. Upstream errors and
+fetch failures return a generic message; raw GitHub API errors are not forwarded
+to the browser.
+
+This repository does **not** implement rate limiting; no enforcement is claimed
+here. Rate limiting is the deployer's responsibility: configure a deployer-owned
+edge/WAF rule scoped to `POST /api/report` only. As an example starting point,
+5 requests per 10 minutes per client IP — tune it to real traffic and account
+for shared IPs. The platform owner must create and verify the rule in the actual
+deployment environment before treating it as active enforcement; this codebase
+cannot verify it. Keep `GITHUB_TOKEN` least-privilege: a fine-grained PAT with
+only "Issues: write" on this repository, scoped to the deployment and never
+committed to source.
+
 Canonical and social-sharing URLs default to the live site at `https://tools.hcnatividad.com`. Set `NEXT_PUBLIC_SITE_URL` to override the origin when deploying elsewhere.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.

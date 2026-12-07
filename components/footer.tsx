@@ -19,6 +19,12 @@ export function Footer() {
             className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground"
           >
             <Link
+              href="/tools"
+              className="underline-offset-2 transition-colors hover:text-foreground hover:underline"
+            >
+              Tools
+            </Link>
+            <Link
               href="/about"
               className="underline-offset-2 transition-colors hover:text-foreground hover:underline"
             >
