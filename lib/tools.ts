@@ -150,6 +150,12 @@ export const TOOLS: Tool[] = [
     description: "Pretty-print, minify, and validate JSON",
   },
   {
+    slug: "json-to-table",
+    name: "JSON to Table",
+    category: "developer",
+    description: "Turn an array of JSON objects into a readable table",
+  },
+  {
     slug: "xml-formatter",
     name: "XML Formatter",
     category: "developer",
