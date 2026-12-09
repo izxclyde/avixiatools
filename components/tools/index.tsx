@@ -4,6 +4,7 @@ import UnitConverter from "@/components/tools/unit-converter";
 import TimeCalc from "@/components/tools/time-calc";
 import EncodingTools from "@/components/tools/encoding-tools";
 import JsonFormatter from "@/components/tools/json-formatter";
+import JsonToTable from "@/components/tools/json-to-table";
 import XmlFormatter from "@/components/tools/xml-formatter";
 import SqlConverter from "@/components/tools/sql-converter";
 import SqlToCode from "@/components/tools/sql-to-code";
@@ -43,6 +44,7 @@ export const toolComponents: Record<string, React.ComponentType> = {
   "time-calc": TimeCalc,
   "encoding-tools": EncodingTools,
   "json-formatter": JsonFormatter,
+  "json-to-table": JsonToTable,
   "xml-formatter": XmlFormatter,
   "sql-converter": SqlConverter,
   "sql-to-code": SqlToCode,
