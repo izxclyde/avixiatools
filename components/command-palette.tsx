@@ -20,9 +20,26 @@ export function CommandPalette() {
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const resultsRef = useRef<HTMLDivElement>(null);
+  const scrollActiveRef = useRef(false);
 
   const results = useMemo(() => searchTools(query), [query]);
   const lastTrigger = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!scrollActiveRef.current) return;
+    scrollActiveRef.current = false;
+    const container = resultsRef.current;
+    const option = container?.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (!container || !option) return;
+    const containerRect = container.getBoundingClientRect();
+    const optionRect = option.getBoundingClientRect();
+    if (optionRect.top < containerRect.top) {
+      container.scrollTop -= containerRect.top - optionRect.top;
+    } else if (optionRect.bottom > containerRect.bottom) {
+      container.scrollTop += optionRect.bottom - containerRect.bottom;
+    }
+  }, [active]);
 
   const close = useCallback(() => {
     setOpen(false);
@@ -101,9 +118,11 @@ export function CommandPalette() {
             onKeyDown={(e) => {
               if (e.key === "ArrowDown") {
                 e.preventDefault();
+                scrollActiveRef.current = true;
                 setActive((i) => Math.min(i + 1, results.length - 1));
               } else if (e.key === "ArrowUp") {
                 e.preventDefault();
+                scrollActiveRef.current = true;
                 setActive((i) => Math.max(i - 1, 0));
               } else if (e.key === "Enter" && results[active]) {
                 e.preventDefault();
@@ -112,7 +131,7 @@ export function CommandPalette() {
             }}
           />
         </div>
-        <div className="max-h-[50vh] overflow-y-auto p-1.5">
+        <div ref={resultsRef} className="max-h-[50vh] overflow-y-auto p-1.5">
           {query.trim() && results.length === 0 ? (
             <p className="px-3 py-6 text-center text-sm text-muted-foreground">
               No tools found.
